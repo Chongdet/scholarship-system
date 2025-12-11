@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบสารสนเทศบริหารทุนการศึกษา</title>
+    
+    <!-- Font & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-main: #050816;
+            --bg-card: rgba(11, 15, 25, 0.92);
+            --bg-card-soft: rgba(16, 24, 40, 0.88);
+            --primary: #a855f7;
+            --primary-soft: rgba(168, 85, 247, 0.2);
+            --primary-subtle: rgba(168, 85, 247, 0.07);
+            --accent: #22c55e;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+            --border-soft: rgba(148, 163, 184, 0.35);
+            --shadow-soft: 0 24px 80px rgba(15, 23, 42, 0.9);
+            --radius-xl: 24px;
+            --transition-fast: 0.25s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        /* --- Base --- */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Sarabun', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 10% 20%, rgba(168, 85, 247, 0.14) 0, transparent 55%),
+                radial-gradient(circle at 80% 0, rgba(56, 189, 248, 0.16) 0, transparent 60%),
+                radial-gradient(circle at 0 80%, rgba(34, 197, 94, 0.12) 0, transparent 55%),
+                var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* --- Top Nav (Glassmorphism) --- */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+            background: linear-gradient(
+                to bottom,
+                rgba(15, 23, 42, 0.85),
+                rgba(15, 23, 42, 0.5),
+                transparent
+            );
+            border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+            padding: 14px min(6vw, 72px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .navbar-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 0, #a855f7, #4f46e5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 14px 40px rgba(79, 70, 229, 0.55);
+        }
+
+        .navbar-brand-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .navbar-brand-text span:first-child {
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+
+        .navbar-brand-text span:last-child {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tag-pill {
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            padding: 6px 14px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: radial-gradient(circle at 0 0, rgba(148, 163, 184, 0.12), transparent);
+        }
+
+        .btn-login {
+            border-radius: 999px;
+            padding: 8px 18px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: linear-gradient(135deg, #a855f7, #4f46e5);
+            color: #f9fafb;
+            box-shadow: 0 18px 45px rgba(79, 70, 229, 0.55);
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast);
+        }
+
+        .btn-login i {
+            font-size: 0.9rem;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.05);
+            box-shadow: 0 24px 60px rgba(79, 70, 229, 0.7);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+            box-shadow: 0 10px 28px rgba(79, 70, 229, 0.55);
+        }
+
+        /* --- Layout Container --- */
+        .page-wrapper {
+            max-width: 1120px;
+            margin: 32px auto 60px;
+            padding: 0 min(6vw, 72px);
+        }
+
+        .page-header {
+            text-align: left;
+            margin-bottom: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .page-kicker {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .page-kicker::before {
+            content: '';
+            width: 26px;
+            height: 1px;
+            background: linear-gradient(to right, rgba(148, 163, 184, 0.2), rgba(148, 163, 184, 0.8));
+        }
+
+        .page-header h1 {
+            margin: 0;
+            font-size: clamp(1.8rem, 2.4vw, 2.2rem);
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .page-subtitle {
+            max-width: 540px;
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            line-height: 1.8;
+        }
+
+        /* --- Card Row --- */
+        .card-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+            gap: 22px;
+            align-items: flex-start;
+        }
+
+        /* --- Accordion Card --- */
+        .accordion-card {
+            position: relative;
+            border-radius: var(--radius-xl);
+            background: radial-gradient(circle at 0 0, rgba(148, 163, 184, 0.12), transparent 55%), var(--bg-card);
+            border: 1px solid var(--border-soft);
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .accordion-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 0 0, rgba(168, 85, 247, 0.16), transparent 55%),
+                radial-gradient(circle at 100% 0, rgba(56, 189, 248, 0.14), transparent 58%);
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+            pointer-events: none;
+        }
+
+        .accordion-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 30px 80px rgba(15, 23, 42, 0.95);
+            border-color: rgba(168, 85, 247, 0.75);
+        }
+
+        .accordion-card:hover::before {
+            opacity: 1;
+        }
+
+        .accordion-card.active {
+            border-color: rgba(168, 85, 247, 0.9);
+        }
+
+        .card-header {
+            position: relative;
+            padding: 18px 22px 16px 22px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .number-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 999px;
+            background:
+                radial-gradient(circle at 30% 0, #f9fafb, #e5e7eb);
+            border: 1px solid rgba(148, 163, 184, 0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: #111827;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.65);
+            flex-shrink: 0;
+        }
+
+        .header-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .header-info h2 {
+            margin: 0;
+            font-size: 1.02rem;
+            font-weight: 500;
+        }
+
+        .header-info span {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--text-muted);
+        }
+
+        .toggle-icon {
+            margin-left: auto;
+            font-size: 1.1rem;
+            color: #6b7280;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), color var(--transition-fast);
+        }
+
+        .accordion-card.active .toggle-icon {
+            transform: rotate(180deg);
+            color: var(--primary);
+        }
+
+        .card-divider {
+            height: 1px;
+            margin: 0 22px;
+            background: linear-gradient(to right, transparent, rgba(148, 163, 184, 0.5), transparent);
+            opacity: 0.7;
+        }
+
+        /* --- Card Body (Accordion Content) --- */
+        .card-body {
+            padding: 0 22px 0;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: max-height 0.45s ease, opacity 0.3s ease, padding-top 0.3s ease, padding-bottom 0.3s ease;
+        }
+
+        .accordion-card.active .card-body {
+            opacity: 1;
+            padding-top: 14px;
+            padding-bottom: 18px;
+        }
+
+        .content-section {
+            margin-bottom: 18px;
+            font-size: 0.92rem;
+            color: var(--text-main);
+        }
+
+        .content-section h3 {
+            margin: 0 0 10px;
+            font-size: 0.98rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .content-section h3::before {
+            content: '';
+            width: 18px;
+            height: 2px;
+            border-radius: 999px;
+            background: linear-gradient(to right, var(--primary), rgba(56, 189, 248, 0.8));
+        }
+
+        .content-section p {
+            margin: 0;
+            line-height: 1.85;
+            color: var(--text-muted);
+        }
+
+        /* --- Problem & Solution Boxes --- */
+        .box-problem,
+        .box-solution {
+            border-radius: 16px;
+            padding: 14px 16px 14px;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            background: radial-gradient(circle at 0 0, rgba(248, 113, 113, 0.13), transparent 55%), var(--bg-card-soft);
+        }
+
+        .box-solution {
+            background: radial-gradient(circle at 0 0, rgba(34, 197, 94, 0.16), transparent 55%), var(--bg-card-soft);
+        }
+
+        .box-problem h4,
+        .box-solution h4 {
+            margin: 0 0 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.92rem;
+            font-weight: 500;
+        }
+
+        .box-problem h4 i {
+            color: #fb7185;
+        }
+
+        .box-solution h4 i {
+            color: var(--accent);
+        }
+
+        .box-problem ul,
+        .box-solution ul {
+            margin: 0;
+            padding-left: 18px;
+            list-style: none;
+        }
+
+        .box-problem li,
+        .box-solution li {
+            position: relative;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        .box-problem li::before,
+        .box-solution li::before {
+            content: '';
+            position: absolute;
+            left: -12px;
+            top: 9px;
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 0, #f97316, #ef4444);
+        }
+
+        .box-solution li::before {
+            background: radial-gradient(circle at 30% 0, #22c55e, #4ade80);
+        }
+
+        .box-problem strong,
+        .box-solution strong {
+            color: #e5e7eb;
+            font-weight: 500;
+        }
+
+        /* --- Empty Scope Placeholder --- */
+        .placeholder-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.8;
+        }
+
+        .scope-chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .scope-chip {
+            font-size: 0.78rem;
+            border-radius: 999px;
+            padding: 4px 10px;
+            border: 1px solid rgba(148, 163, 184, 0.45);
+            color: var(--text-muted);
+            background: radial-gradient(circle at 0 0, rgba(148, 163, 184, 0.16), transparent 60%);
+        }
+
+        /* --- Responsive --- */
+        @media (max-width: 960px) {
+            .page-wrapper {
+                margin-top: 24px;
+            }
+            .card-row {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 720px) {
+            .navbar {
+                padding-inline: 16px;
+            }
+            .page-wrapper {
+                padding-inline: 18px;
+            }
+            .navbar-right .tag-pill {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .card-header {
+                padding-inline: 16px;
+            }
+            .card-body {
+                padding-inline: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-left">
+            <div class="navbar-logo">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <div class="navbar-brand-text">
+                <span>SMIS Portal</span>
+                <span>Scholarship Management Information System</span>
+            </div>
+        </div>
+        <div class="navbar-right">
+            <div class="tag-pill">
+                <i class="fas fa-shield-check"></i>
+                <span>UBU Internal Access</span>
+            </div>
+            <!-- <button class="btn-login">
+                <i class="fas fa-user-circle"></i>
+                เข้าสู่ระบบ
+            </button> -->
+        </div>
+    </nav>
+
+    <main class="page-wrapper">
+        <header class="page-header">
+            <div class="page-kicker">Project Documentation</div>
+            <h1>รายละเอียดโครงการระบบสารสนเทศบริหารทุนการศึกษา</h1>
+            <p class="page-subtitle">
+                คลิกที่หัวข้อแต่ละส่วนเพื่อดูรายละเอียดของปัญหา แนวทางแก้ไข และขอบเขตการดำเนินงานของระบบ
+                โดยออกแบบให้ใช้งานได้ง่าย โปร่งใส และรองรับการขยายผลในอนาคต
+            </p>
+        </header>
+
+        <section class="card-row">
+            <!-- Card 1 -->
+            <article class="accordion-card active" onclick="toggleCard(this)">
+                <div class="card-header">
+                    <div class="number-circle">1</div>
+                    <div class="header-info">
+                        <h2>บทนำและภาพรวม</h2>
+                        <span>Introduction &amp; Overview</span>
+                    </div>
+                    <i class="fas fa-chevron-down toggle-icon"></i>
+                </div>
+                <div class="card-divider"></div>
+                <div class="card-body">
+                    <div class="content-section">
+                        <h3>ความเป็นมา</h3>
+                        <p>
+                            การบริหารจัดการทุนการศึกษาเพื่อสนับสนุนนักศึกษาด้านการเงิน
+                            เป็นพันธกิจสำคัญที่มหาวิทยาลัยดำเนินการมาอย่างต่อเนื่อง
+                            อย่างไรก็ตาม ระบบเดิมยังขาดการบูรณาการข้อมูลจากหลายหน่วยงาน
+                            ส่งผลให้ข้อมูลกระจายตัว ขั้นตอนสมัครยุ่งยาก และผู้เกี่ยวข้องต้องใช้เวลาในการประสานงานสูง
+                        </p>
+                    </div>
+
+                    <div class="content-section">
+                        <div class="box-problem">
+                            <h4><i class="fas fa-circle-exclamation"></i> ปัญหาเดิม (Pain Points)</h4>
+                            <ul>
+                                <li>
+                                    <strong>เกณฑ์ไม่ชัดเจน:</strong>
+                                    ข้อมูลคุณสมบัติและเงื่อนไขทุนกระจายอยู่หลายช่องทาง
+                                    ทำให้เกิดความไม่เข้าใจและอาจนำไปสู่ความไม่เป็นธรรม
+                                </li>
+                                <li>
+                                    <strong>ขั้นตอนยุ่งยาก:</strong>
+                                    นักศึกษาต้องกรอกข้อมูลซ้ำหลายครั้งในหลายแบบฟอร์ม
+                                    และต้องยื่นเอกสารฉบับจริงหลายรอบ
+                                </li>
+                                <li>
+                                    <strong>การตรวจสอบ:</strong>
+                                    อาศัยการตรวจด้วยมนุษย์เป็นหลัก มีโอกาสเกิด
+                                    Human Error ทั้งในส่วนการคัดกรองคุณสมบัติและการจัดลำดับ
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <div class="box-solution">
+                            <h4><i class="fas fa-rocket"></i> ระบบใหม่ (Solution)</h4>
+                            <ul>
+                                <li>
+                                    <strong>1. โมดูลจัดการเกณฑ์ทุน:</strong>
+                                    ศูนย์กลางในการกำหนด เผยแพร่ และปรับปรุงเกณฑ์ทุนแต่ละประเภท
+                                    ให้มีมาตรฐานเดียวกัน โปร่งใส และตรวจสอบย้อนหลังได้
+                                </li>
+                                <li>
+                                    <strong>2. UBU Portal:</strong>
+                                    เชื่อมต่อกับบัญชีมหาวิทยาลัย ลดการกรอกข้อมูลซ้ำ
+                                    รองรับการใช้งานผ่านอุปกรณ์พกพา พร้อมแจ้งเตือนสถานะการสมัคร
+                                </li>
+                                <li>
+                                    <strong>3. ระบบตรวจสอบอัตโนมัติ:</strong>
+                                    ตรวจคุณสมบัตินักศึกษาตามเกณฑ์ที่ตั้งไว้ล่วงหน้า
+                                    ลดความคลาดเคลื่อนจากการตรวจมือ และช่วยให้คณะกรรมการตัดสินได้อย่างมีประสิทธิภาพ
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Card 2 -->
+            <article class="accordion-card" onclick="toggleCard(this)">
+                <div class="card-header">
+                    <div class="number-circle">2</div>
+                    <div class="header-info">
+                        <h2>ขอบเขตโครงงาน</h2>
+                        <span>Project Scope</span>
+                    </div>
+                    <i class="fas fa-chevron-down toggle-icon"></i>
+                </div>
+                <div class="card-divider"></div>
+                <div class="card-body">
+                    <div class="content-section">
+                        <h3>ขอบเขตการดำเนินงานของระบบ</h3>
+                        <!-- <p class="placeholder-text">
+                            ระบบสารสนเทศบริหารทุนการศึกษานี้มุ่งเน้นการพัฒนาให้ครอบคลุมขั้นตอนสำคัญ
+                            ตั้งแต่การประกาศทุน การรับสมัคร การตรวจสอบคุณสมบัติ ไปจนถึงการประกาศผล
+                            และจัดทำรายงานสรุปเพื่อสนับสนุนการตัดสินใจของผู้บริหาร
+                        </p> -->
+                        <div class="scope-chip-row">
+                            <span class="scope-chip"><i class="fas fa-bullhorn"></i> ประกาศทุน</span>
+                            <span class="scope-chip"><i class="fas fa-file-pen"></i> ระบบรับสมัครออนไลน์</span>
+                            <span class="scope-chip"><i class="fas fa-list-check"></i> ตรวจสอบคุณสมบัติ</span>
+                            <span class="scope-chip"><i class="fas fa-gavel"></i> สนับสนุนการพิจารณา</span>
+                            <span class="scope-chip"><i class="fas fa-chart-pie"></i> รายงาน/สถิติ</span>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <div class="box-problem">
+                            <h4><i class="fas fa-clipboard-list"></i> รายละเอียดเพิ่มเติมของขอบเขต</h4>
+                            <ul>
+                                <li>
+                                    <strong> - </strong>
+                                </li>
+                                <!-- <li>
+                                    <strong>ส่วนของผู้ดูแลระบบ:</strong>
+                                    กำหนดประเภททุน เกณฑ์คุณสมบัติ ระยะเวลาการเปิดรับ
+                                    และกำหนดสิทธิ์ผู้ใช้งานแต่ละหน่วยงาน
+                                </li>
+                                <li>
+                                    <strong>ส่วนของนักศึกษา:</strong>
+                                    เข้าถึงรายการทุนที่ตรงกับคุณสมบัติส่วนบุคคล
+                                    สมัคร ขอแก้ไขข้อมูล และติดตามสถานะได้ด้วยตนเอง
+                                </li>
+                                <li>
+                                    <strong>ส่วนของคณะกรรมการ:</strong>
+                                    มองเห็นข้อมูลที่ผ่านการตรวจเบื้องต้นแล้ว
+                                    สามารถให้คะแนน จัดลำดับ และบันทึกผลการพิจารณาในระบบเดียว
+                                </li> -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <script>
+        // ทำ Accordion แบบนุ่ม ๆ และเปิดทีละใบ
+        function toggleCard(card) {
+            const allCards = document.querySelectorAll('.accordion-card');
+
+            allCards.forEach(c => {
+                if (c !== card) {
+                    c.classList.remove('active');
+                    const body = c.querySelector('.card-body');
+                    body.style.maxHeight = null;
+                }
+            });
+
+            const body = card.querySelector('.card-body');
+            const isActive = card.classList.contains('active');
+
+            if (isActive) {
+                card.classList.remove('active');
+                body.style.maxHeight = null;
+            } else {
+                card.classList.add('active');
+                body.style.maxHeight = body.scrollHeight + 'px';
+            }
+        }
+
+        // ตั้งค่าเริ่มต้นให้การ์ดที่ active แสดงผลอย่างนุ่มนวล
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.accordion-card.active .card-body').forEach(body => {
+                body.style.maxHeight = body.scrollHeight + 'px';
+            });
+        });
+    </script>
+
+</body>
+</html>
